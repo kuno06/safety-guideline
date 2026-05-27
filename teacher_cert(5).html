@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교사 자격 검증 — 학생을 책임지기 전, 반드시 통과해야 합니다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f4f0;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --ink-soft: #555;
+    --line: #d8d8d0;
+    --alert: #d23030;
+    --alert-deep: #a01010;
+    --alert-light: #fde8e8;
+    --warning: #e8a020;
+    --warning-deep: #b87500;
+    --warning-light: #fdf3d4;
+    --safe: #2d7a3a;
+    --safe-deep: #1f5828;
+    --safe-light: #e0f0e2;
+    --steel: #2a3540;
+    --steel-light: #4a5868;
+    --gold: #c9a04e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .stage { display: none; min-height: 100vh; }
+  .stage.active { display: block; animation: stageIn 0.5s ease-out; }
+  @keyframes stageIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ========= GATE ========= */
+  .gate-stage {
+    min-height: 100vh;
+    padding: 3rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--steel);
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .gate-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(45deg, transparent 0 30px, rgba(255,255,255,0.02) 30px 60px);
+    pointer-events: none;
+  }
+  .alert-strip {
+    background: var(--alert);
+    color: white;
+    padding: 0.6rem 1.5rem;
+    border-radius: 4px;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.2em;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    z-index: 1;
+    border-left: 4px solid white;
+    border-right: 4px solid white;
+  }
+  .gate-icon {
+    width: 100px;
+    height: 100px;
+    background: var(--alert);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 24px rgba(210, 48, 48, 0.4);
+    z-index: 1;
+    position: relative;
+  }
+  .gate-icon::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 2px solid var(--alert);
+    border-radius: 50%;
+    animation: ringPulse 2s ease-in-out infinite;
+  }
+  @keyframes ringPulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.15); opacity: 0; }
+  }
+  .gate-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 1rem;
+    z-index: 1;
+  }
+  .gate-title .red { color: var(--alert); }
+  .gate-eng {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    z-index: 1;
+  }
+  .gate-warning {
+    max-width: 600px;
+    text-align: center;
+    font-size: 1.05rem;
+    color: #ccc;
+    margin-bottom: 2.5rem;
+    z-index: 1;
+    line-height: 1.7;
+  }
+  .gate-warning strong { color: var(--alert); }
+
+  .gate-form {
+    background: white;
+    color: var(--ink);
+    padding: 2.5rem 2rem;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    z-index: 1;
+    border-top: 6px solid var(--alert);
+  }
+  .gate-form h3 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    color: var(--ink);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .form-grid .full { grid-column: 1 / -1; }
+  .field label {
+    display: block;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--alert);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background: var(--bg);
+    border: 2px solid var(--line);
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--alert);
+  }
+
+  .accept-row {
+    background: var(--alert-light);
+    border-left: 4px solid var(--alert);
+    padding: 1rem 1.2rem;
+    margin: 1.5rem 0;
+    font-size: 0.92rem;
+    color: var(--alert-deep);
+  }
+  .accept-row label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--alert-deep);
+    letter-spacing: 0;
+  }
+  .accept-row input[type="checkbox"] {
+    width: auto;
+    margin-top: 4px;
+    flex-shrink: 0;
+    accent-color: var(--alert);
+  }
+
+  .btn-start {
+    background: var(--alert);
+    color: white;
+    border: none;
+    padding: 1.2rem 2rem;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.2rem;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .btn-start:hover:not(:disabled) {
+    background: var(--alert-deep);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(210,48,48,0.3);
+  }
+  .btn-start:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  /* ========= SCENARIO ========= */
+  .scenario-stage { min-height: 100vh; padding: 2rem 1.5rem; background: var(--bg); }
+  .scenario-wrap { max-width: 750px; margin: 0 auto; }
+
+  /* HUD - 시나리오 진행 상태 */
+  .scenario-hud {
+    background: var(--steel);
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .hud-name {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.1rem;
+  }
+  .hud-name .role {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    font-size: 0.85rem;
+    margin-left: 0.5rem;
+  }
+  .progress-dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .progress-dot {
+    width: 32px; height: 32px;
+    border-radius: 4px;
+    background: var(--steel-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.5);
+    transition: all 0.3s;
+  }
+  .progress-dot.current {
+    background: var(--alert);
+    color: white;
+    box-shadow: 0 0 0 3px rgba(210,48,48,0.3);
+  }
+  .progress-dot.passed { background: var(--safe); color: white; }
+  .progress-dot.failed { background: var(--warning); color: white; }
+
+  /* 시나리오 카드 */
+  .scenario-card {
+    background: white;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+    border-top: 6px solid var(--alert);
+  }
+  .scenario-header {
+    background: var(--alert);
+    color: white;
+    padding: 1.5rem 2rem;
+  }
+  .scenario-cat {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.2em;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+    opacity: 0.9;
+  }
+  .scenario-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    line-height: 1.2;
+  }
+  .scenario-body { padding: 2rem; }
+  .situation-box {
+    background: var(--alert-light);
+    border-left: 4px solid var(--alert);
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2rem;
+    font-size: 1.02rem;
+    line-height: 1.7;
+  }
+  .situation-box .label {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--alert);
+    letter-spacing: 0.2em;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+  .situation-box .desc {
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+
+  .question {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.2rem;
+    margin-bottom: 1.2rem;
+    color: var(--ink);
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .option-btn {
+    background: var(--paper);
+    border: 2px solid var(--line);
+    padding: 1.1rem 1.3rem;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--ink);
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--bg);
+  }
+  .option-btn .opt-num {
+    background: var(--ink);
+    color: white;
+    width: 26px; height: 26px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .option-btn.correct {
+    background: var(--safe-light);
+    border-color: var(--safe);
+    color: var(--safe-deep);
+  }
+  .option-btn.correct .opt-num { background: var(--safe); }
+  .option-btn.wrong {
+    background: var(--alert-light);
+    border-color: var(--alert);
+    color: var(--alert-deep);
+  }
+  .option-btn.wrong .opt-num { background: var(--alert); }
+  .option-btn:disabled { cursor: default; }
+
+  /* 피드백 */
+  .feedback {
+    display: none;
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    border-left: 4px solid;
+  }
+  .feedback.show { display: block; animation: feedIn 0.3s ease-out; }
+  @keyframes feedIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback.correct { background: var(--safe-light); border-color: var(--safe); }
+  .feedback.wrong { background: var(--alert-light); border-color: var(--alert); }
+  .feedback h4 {
+    font-family: 'Black Han Sans', sans-serif;
+    margin-bottom: 0.7rem;
+    font-size: 1.15rem;
+  }
+  .feedback.correct h4 { color: var(--safe-deep); }
+  .feedback.wrong h4 { color: var(--alert-deep); }
+  .feedback .explanation {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+  .feedback .principles {
+    background: white;
+    padding: 1rem 1.2rem;
+    margin-top: 0.8rem;
+    border-radius: 4px;
+  }
+  .feedback .principles .label {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .feedback .principles ul {
+    padding-left: 1.2rem;
+    font-size: 0.92rem;
+  }
+  .feedback .principles li { margin-bottom: 0.3rem; }
+
+  .action-row {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .btn-action {
+    background: var(--ink);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.05rem;
+    cursor: pointer;
+    flex: 1;
+    min-width: 200px;
+    transition: all 0.2s;
+  }
+  .btn-action:hover { background: var(--alert); transform: translateY(-2px); }
+  .btn-action.retry { background: var(--warning); }
+  .btn-action.retry:hover { background: var(--warning-deep); }
+
+  /* ========= FAIL / PASS ========= */
+  .result-stage {
+    min-height: 100vh;
+    padding: 3rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .result-stage.pass { background: linear-gradient(135deg, var(--safe) 0%, var(--safe-deep) 100%); color: white; }
+  .result-stage.fail { background: linear-gradient(135deg, var(--alert) 0%, var(--alert-deep) 100%); color: white; }
+
+  .result-icon {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4.5rem;
+    margin-bottom: 2rem;
+    border: 4px solid rgba(255,255,255,0.3);
+  }
+  .result-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .result-eng {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.3em;
+    opacity: 0.8;
+    margin-bottom: 2rem;
+  }
+  .result-msg {
+    max-width: 550px;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  /* 자격증 카드 */
+  .cert-card {
+    background: white;
+    color: var(--ink);
+    padding: 2rem 2.5rem;
+    max-width: 500px;
+    width: 100%;
+    margin: 0 auto 2rem;
+    text-align: left;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    position: relative;
+    border-top: 8px solid var(--gold);
+  }
+  .cert-card::before {
+    content: '';
+    position: absolute;
+    top: 15px; right: 15px;
+    width: 50px; height: 50px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cert-card::after {
+    content: '✓';
+    position: absolute;
+    top: 22px; right: 30px;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 900;
+  }
+  .cert-label {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+  .cert-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .cert-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 1rem 0;
+    margin-bottom: 1rem;
+  }
+  .cert-grid .item .lbl {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    font-size: 0.75rem;
+    margin-bottom: 0.2rem;
+  }
+  .cert-grid .item .val {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cert-note {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+  .result-btn {
+    padding: 1rem 2rem;
+    background: white;
+    color: var(--ink);
+    border: none;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .result-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.2); }
+  .result-btn.outline {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+  }
+  .result-btn.outline:hover { background: rgba(255,255,255,0.1); }
+
+  /* 실패 시 틀린 시나리오 요약 */
+  .fail-summary {
+    background: rgba(0,0,0,0.2);
+    padding: 1.5rem 2rem;
+    border-radius: 4px;
+    max-width: 550px;
+    margin: 1rem auto 2rem;
+    text-align: left;
+  }
+  .fail-summary h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.2em;
+    margin-bottom: 0.8rem;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.9rem;
+  }
+  .fail-summary ul { list-style: none; padding: 0; }
+  .fail-summary li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .fail-summary li:last-child { border-bottom: none; }
+
+  /* ========= ADMIN ========= */
+  .admin-stage { min-height: 100vh; padding: 2rem 1.5rem; background: var(--bg); }
+  .admin-wrap { max-width: 1100px; margin: 0 auto; }
+  .admin-header {
+    background: var(--steel);
+    color: white;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .admin-header h2 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.8rem;
+  }
+  .admin-header p {
+    color: rgba(255,255,255,0.7);
+    margin-top: 0.5rem;
+  }
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .admin-stat {
+    background: white;
+    padding: 1.3rem;
+    text-align: center;
+    border-top: 4px solid var(--alert);
+  }
+  .admin-stat.pass { border-top-color: var(--safe); }
+  .admin-stat.fail { border-top-color: var(--alert); }
+  .admin-stat.pending { border-top-color: var(--warning); }
+  .admin-stat .num {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 2.5rem;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .admin-stat .lbl {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .filter-bar button {
+    padding: 0.5rem 1.2rem;
+    background: white;
+    border: 2px solid var(--line);
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.1em;
+    font-size: 0.9rem;
+  }
+  .filter-bar button.active {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+
+  .teachers-table {
+    background: white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    overflow-x: auto;
+  }
+  .teachers-table table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+  }
+  .teachers-table th {
+    background: var(--ink);
+    color: white;
+    padding: 1rem;
+    text-align: left;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.15em;
+    font-size: 0.9rem;
+    font-weight: normal;
+  }
+  .teachers-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .status-badge {
+    padding: 0.3rem 0.8rem;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.15em;
+    font-size: 0.8rem;
+  }
+  .status-badge.pass { background: var(--safe); color: white; }
+  .status-badge.fail { background: var(--alert); color: white; }
+  .status-badge.pending { background: var(--warning); color: white; }
+
+  .teachers-table .name { font-weight: 700; }
+  .teachers-table .meta { font-size: 0.85rem; color: var(--ink-soft); }
+
+  .admin-actions {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .admin-btn {
+    padding: 0.7rem 1.3rem;
+    background: white;
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.1em;
+    font-size: 0.9rem;
+  }
+  .admin-btn:hover { background: var(--ink); color: white; }
+  .admin-btn.danger { border-color: var(--alert); color: var(--alert); }
+  .admin-btn.danger:hover { background: var(--alert); color: white; }
+
+  .empty-msg {
+    text-align: center;
+    padding: 3rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  /* ========= 공통 ========= */
+  .top-bar {
+    position: fixed; top: 1rem; right: 1rem; z-index: 100;
+    display: flex; gap: 0.5rem;
+  }
+  .role-btn {
+    background: rgba(26,26,26,0.85);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.1em;
+    font-size: 0.85rem;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .role-btn:hover { background: var(--ink); }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink); color: white;
+    padding: 1rem 2rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    z-index: 1000;
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.1em;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="role-btn" onclick="switchToCandidate()" id="role-cand" style="display:none;">교사 화면</button>
+  <button class="role-btn" onclick="switchToAdmin()" id="role-admin">👨‍💼 관리자 화면</button>
+</div>
+
+<!-- ========= GATE ========= -->
+<div class="stage active" id="stage-gate">
+  <div class="gate-stage">
+    <div class="alert-strip">⚠ TEACHER CERTIFICATION REQUIRED</div>
+    <div class="gate-icon">🚨</div>
+    <h1 class="gate-title">학생 책임 전,<br><span class="red">반드시 통과</span></h1>
+    <div class="gate-eng">EMERGENCY RESPONSE QUALIFICATION</div>
+    <p class="gate-warning">
+      수련회 현장에서 발생할 수 있는 <strong>5가지 응급 상황</strong>에 대한 대응 능력을 검증합니다.<br>
+      모든 시나리오를 통과해야 학생들을 인솔할 자격이 부여됩니다.
+    </p>
+    <div class="gate-form">
+      <h3>🆔 응시자 정보</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>성함</label>
+          <input type="text" id="t-name" placeholder="홍길동" maxlength="20">
+        </div>
+        <div class="field">
+          <label>역할</label>
+          <select id="t-role">
+            <option value="">선택</option>
+            <option value="담임교사">담임교사</option>
+            <option value="부담임교사">부담임교사</option>
+            <option value="찬양팀 인솔">찬양팀 인솔</option>
+            <option value="조 리더">조 리더</option>
+            <option value="목회자">목회자</option>
+            <option value="자원봉사자">자원봉사자</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>연락처</label>
+          <input type="text" id="t-contact" placeholder="010-xxxx-xxxx" maxlength="20">
+        </div>
+      </div>
+      <div class="accept-row">
+        <label>
+          <input type="checkbox" id="t-agree">
+          본 검증의 중요성을 이해하며, 실제 상황에서 학생의 안전을 최우선으로 행동할 것을 서약합니다.
+        </label>
+      </div>
+      <button class="btn-start" id="btn-start" onclick="startCertification()" disabled>🚨 자격 검증 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========= SCENARIO ========= -->
+<div class="stage" id="stage-scenario">
+  <div class="scenario-stage">
+    <div class="scenario-wrap">
+      <div class="scenario-hud">
+        <div class="hud-left">
+          <div class="hud-name">
+            <span id="hud-name-text">홍길동</span>
+            <span class="role" id="hud-role-text">담임교사</span>
+          </div>
+        </div>
+        <div class="progress-dots" id="progress-dots"></div>
+      </div>
+      <div id="scenario-area"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========= PASS ========= -->
+<div class="stage" id="stage-pass">
+  <div class="result-stage pass">
+    <div class="result-icon">✓</div>
+    <div class="result-title">자격 인증 완료</div>
+    <div class="result-eng">CERTIFIED</div>
+    <p class="result-msg">5가지 응급 시나리오를 모두 통과하셨습니다.<br>이제 학생들을 안전하게 인솔할 자격이 부여됩니다.</p>
+
+    <div class="cert-card">
+      <div class="cert-label">EMERGENCY RESPONSE CERTIFICATE</div>
+      <div class="cert-title">교사 자격 인증서</div>
+      <div class="cert-grid">
+        <div class="item">
+          <div class="lbl">NAME</div>
+          <div class="val" id="cert-name">—</div>
+        </div>
+        <div class="item">
+          <div class="lbl">ROLE</div>
+          <div class="val" id="cert-role">—</div>
+        </div>
+        <div class="item">
+          <div class="lbl">ISSUED</div>
+          <div class="val" id="cert-date">—</div>
+        </div>
+        <div class="item">
+          <div class="lbl">CERT ID</div>
+          <div class="val" id="cert-id">—</div>
+        </div>
+      </div>
+      <p class="cert-note">본 인증서는 청소년부 수련회 현장에서의 응급 대응 자격을 확인합니다. 실제 상황 발생 시 본 매뉴얼의 원칙을 따라 행동해 주시기 바랍니다.</p>
+    </div>
+
+    <div class="result-actions">
+      <button class="result-btn" onclick="downloadCert()">📥 인증서 저장</button>
+      <button class="result-btn outline" onclick="resetCertification()">다른 사람 검증</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========= FAIL ========= -->
+<div class="stage" id="stage-fail">
+  <div class="result-stage fail">
+    <div class="result-icon">✗</div>
+    <div class="result-title">자격 미인증</div>
+    <div class="result-eng">NOT YET CERTIFIED</div>
+    <p class="result-msg">학생의 안전을 책임지기 위해서는<br>모든 시나리오를 정확히 통과해야 합니다.<br><br>아래 항목들을 다시 학습하고 재도전해 주세요.</p>
+
+    <div class="fail-summary" id="fail-summary"></div>
+
+    <div class="result-actions">
+      <button class="result-btn" onclick="restartScenarios()">🔄 다시 도전</button>
+      <button class="result-btn outline" onclick="resetCertification()">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========= ADMIN ========= -->
+<div class="stage" id="stage-admin">
+  <div class="admin-stage">
+    <div class="admin-wrap">
+      <div class="admin-header">
+        <h2>👨‍💼 교사 자격 현황 관리</h2>
+        <p>수련회 투입 가능 인원 및 미인증자 추적</p>
+      </div>
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="num" id="a-total">0</div><div class="lbl">전체 응시</div></div>
+        <div class="admin-stat pass"><div class="num" id="a-pass">0</div><div class="lbl">자격 인증</div></div>
+        <div class="admin-stat fail"><div class="num" id="a-fail">0</div><div class="lbl">미인증</div></div>
+        <div class="admin-stat pending"><div class="num" id="a-attempts">0</div><div class="lbl">평균 시도</div></div>
+      </div>
+      <div class="filter-bar">
+        <button class="active" data-filter="all">전체</button>
+        <button data-filter="pass">✓ 인증</button>
+        <button data-filter="fail">✗ 미인증</button>
+      </div>
+      <div class="teachers-table" id="teachers-content"></div>
+      <div class="admin-actions">
+        <button class="admin-btn" onclick="exportCSV()">📥 CSV 내보내기</button>
+        <button class="admin-btn danger" onclick="clearAll()">🗑️ 전체 초기화</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ====================================
+  // 시나리오 데이터 (5개 필수)
+  // ====================================
+  const SCENARIOS = [
+    {
+      cat: '의료 응급 · MEDICAL',
+      title: '학생이 갑자기 의식을 잃었습니다',
+      situation: '저녁 집회 중, 같은 조의 한 학생이 의자에서 미끄러지며 바닥에 쓰러집니다. 부르고 흔들어도 반응이 없고, 호흡은 가쁘게 들립니다. 다른 학생들이 놀라 모여듭니다.',
+      question: '담임교사로서 가장 먼저 해야 할 행동은?',
+      options: [
+        '학생의 입에 물을 흘려넣어 깨우려 한다',
+        '119에 신고하고, 다른 교사를 불러 학생들을 분리한 뒤 호흡과 맥박을 확인한다',
+        '학생을 안고 일단 숙소로 옮긴다',
+        '보호자에게 먼저 전화해서 어떻게 할지 물어본다'
+      ],
+      answer: 1,
+      explanation: '의식 소실은 1분 1초가 생명입니다. 즉시 119 신고 → 주변 정리 → 활력징후 확인이 정답입니다. 의식 없는 사람에게 물을 먹이면 기도가 막혀 흡인성 폐렴이나 질식의 위험이 있고, 옮기는 것도 척추 손상이 있을 경우 치명적입니다. 보호자 통화는 119 이후입니다.',
+      principles: [
+        '의식 소실 시: 119 → 안전 확보 → 기도(氣道) 확보 → CPR 준비',
+        '의식 없는 사람에게는 절대로 음식·물을 주지 않습니다',
+        '의심되는 외상이 있으면 함부로 움직이지 않습니다',
+        '주변 학생들을 다른 교사가 즉시 분리합니다 (충격 보호)'
+      ]
+    },
+    {
+      cat: '외부 위협 · SAFETY',
+      title: '낯선 사람이 학생에게 접근합니다',
+      situation: '점심 식사 후 자유시간, 수련회장 주변을 산책하던 중학생 여학생 두 명이 낯선 30대 남성이 "잠깐 길 좀 물어볼게"라며 따라오고 있다고 다급한 표정으로 교사에게 보고합니다.',
+      question: '담임교사로서 가장 적절한 즉각 대응은?',
+      options: [
+        '학생들에게 "괜찮을 거야, 가서 알려드려"라고 말한다',
+        '학생을 자신의 시야 안으로 즉시 데려오고, 다른 교사와 함께 그 남성에게 정중히 응대하되 학생은 만나지 못하게 한다. 필요시 시설 관리자·112 신고',
+        '학생들에게 그 남성과 대화해 무슨 일인지 직접 알아오라고 한다',
+        '일단 학생들을 숙소로 보내고, 교사 혼자 그 남성에게 다가가 따진다'
+      ],
+      answer: 1,
+      explanation: '낯선 성인의 학생 접근은 그 의도와 관계없이 즉시 차단해야 합니다. 학생 분리 → 교사가 직접 응대 → 의심스러우면 시설 관리자 호출 → 위협 시 112. "괜찮을 거야"는 학생을 위험에 노출시키는 응답이고, 교사 혼자 다가가는 것도 위험합니다. 학생을 시켜 알아오게 하는 것은 절대 금지입니다.',
+      principles: [
+        '학생-낯선 사람 사이를 즉시 차단합니다',
+        '응대는 반드시 교사 2명 이상이 함께 합니다',
+        '의심스러운 정황은 즉시 시설 관리자 + 112 신고',
+        '"별일 아닐 거야"라는 추측은 금물 — 항상 최악을 가정해 대응'
+      ]
+    },
+    {
+      cat: '심리 위기 · MENTAL HEALTH',
+      title: '학생이 자해의 흔적을 보입니다',
+      situation: '저녁 샤워 시간 후 한 여학생이 긴팔을 입고 있는 게 이상해 보여 살펴보니, 팔에 최근 자해 흔적이 있는 것 같습니다. 학생은 "별거 아니에요, 말하지 마세요"라며 회피합니다.',
+      question: '담임교사로서 가장 올바른 대응은?',
+      options: [
+        '학생의 부탁대로 비밀로 하고, 친구처럼 위로해주는 데 그친다',
+        '즉시 학생들 앞에서 다그쳐 무슨 일이 있었는지 알아낸다',
+        '조용한 공간으로 따로 데려가 비판 없이 들어주되, 안전을 위해 반드시 담임목사·부모님·전문가에게 알릴 것을 약속하고 실제로 알린다',
+        '"별거 아닌 것 같으니" 라며 그냥 넘어간다'
+      ],
+      answer: 2,
+      explanation: '자해는 반드시 전문가의 개입이 필요한 신호입니다. 학생의 비밀 요청을 그대로 받아주면 더 큰 위험에 노출됩니다. 동시에 공개적으로 다그치는 것도 수치심을 유발해 상태를 악화시킵니다. 1) 조용한 공간 분리 2) 비판 없이 경청 3) "혼자 짊어지지 않게 도와주고 싶다"고 동의 구하기 4) 반드시 책임자·부모·전문가에게 알리기.',
+      principles: [
+        '자해 신호는 절대 비밀로 덮지 않습니다 (학생의 부탁이어도)',
+        '비판·훈계·다그침은 금물. 비판 없이 듣기',
+        '"네 잘못이 아니야, 도움받을 자격이 있어"라는 메시지 전달',
+        '담임목사·부모·청소년 상담 전문가에게 즉시 보고',
+        '24시간 정신건강위기상담 1577-0199, 청소년사이버상담 1388'
+      ]
+    },
+    {
+      cat: '관계 충돌 · CONFLICT',
+      title: '두 학생이 몸싸움 중입니다',
+      situation: '체육 활동 중 같은 조의 남학생 두 명이 사소한 말다툼 끝에 몸을 밀치며 싸우기 시작합니다. 주변 학생들이 흥미롭게 구경하고 있습니다.',
+      question: '담임교사로서 가장 적절한 대응은?',
+      options: [
+        '"남자답게 싸워서 풀어"라며 둘이 해결하도록 둔다',
+        '즉시 두 학생 사이에 들어가 분리하되, 어느 한쪽 편을 들지 않고 둘을 다른 공간으로 격리. 진정 후 각각 따로 이야기를 듣고, 사과·화해 단계로 이끈다',
+        '주변 학생들 앞에서 두 학생을 큰 소리로 야단친다',
+        '담임목사가 올 때까지 그냥 기다린다'
+      ],
+      answer: 1,
+      explanation: '몸싸움은 즉시 분리해야 부상을 막을 수 있습니다. 다만 공개적인 야단은 청소년에게 수치심을 주고 갈등을 악화시킵니다. 즉시 분리 → 각자 격리 → 진정 → 따로 듣기 → 화해의 순서를 지키세요. 둘이 알아서 풀라는 방치는 폭력의 묵인이며, 기다리는 동안 사고가 커집니다.',
+      principles: [
+        '즉시 분리가 1순위 — 부상 방지',
+        '공개 야단·편들기는 금물',
+        '진정 → 따로 듣기 → 화해의 순서',
+        '같은 조에 계속 두는 것보다 일시적 조 분리 검토',
+        '심각하거나 반복되는 경우 담임목사와 부모님께 보고'
+      ]
+    },
+    {
+      cat: '실종·연락두절 · MISSING',
+      title: '학생 한 명이 점호에 나오지 않습니다',
+      situation: '저녁 점호 시간, 우리 조 학생 한 명이 보이지 않습니다. 같은 방 학생들은 "샤워하고 나서 본 적 없어요"라고 합니다. 전화도 받지 않습니다. 시간은 오후 9시 30분이고, 수련회장은 산속에 있습니다.',
+      question: '담임교사로서 처음 5분 안에 해야 할 행동은?',
+      options: [
+        '"애가 어디 갔겠지" 싶어 10분 더 기다린다',
+        '담임목사에게 즉시 보고하고, 다른 교사·리더들에게 학생의 이름·인상착의를 공유. 수련회장 내 가능한 동선(샤워실·식당·로비·기도실·매점)을 동시 다발적으로 수색하며, 친한 친구·룸메이트에게 마지막 본 시간·장소 확인. 10분 내 발견되지 않으면 시설 관리자·부모·112',
+        '혼자 산속 길을 따라 찾으러 간다',
+        '학생 SNS를 켜놓고 답이 올 때까지 기다린다'
+      ],
+      answer: 1,
+      explanation: '학생 실종은 골든타임 30분이 핵심입니다. 즉시 보고 → 인원 분담 수색 → 부모 연락 → 필요시 112가 정답 순서입니다. 혼자 산속을 헤매는 것은 또 다른 실종을 만들고, 기다리는 것은 위험을 키웁니다. SNS에 의존하는 것도 안 됩니다.',
+      principles: [
+        '실종 신고 골든타임: 30분 이내',
+        '즉시 책임자 보고 — 혼자 해결하지 않습니다',
+        '인원 분담 동시 수색 (전 구역 동시 확인)',
+        '룸메이트·친한 친구가 마지막 본 시간·장소가 핵심 단서',
+        '10분 내 미발견 시 시설 관리자·부모·112 동시 통보',
+        '발견 후에도 반드시 부모님께 상황 공유 (사후 보고)'
+      ]
+    }
+  ];
+
+  // ====================================
+  // 상태
+  // ====================================
+  const STORAGE_KEY = 'teacherCert_records';
+  let candName = '';
+  let candRole = '';
+  let candContact = '';
+  let currentIdx = 0;
+  let answered = false;
+  let scenarioResults = []; // [{idx, correct, selectedAnswer}]
+  let attempts = 1;
+
+  // ====================================
+  // 게이트
+  // ====================================
+  document.getElementById('t-agree').addEventListener('change', e => {
+    document.getElementById('btn-start').disabled = !e.target.checked;
+  });
+
+  function startCertification() {
+    const name = document.getElementById('t-name').value.trim();
+    const role = document.getElementById('t-role').value;
+    const contact = document.getElementById('t-contact').value.trim();
+    const agreed = document.getElementById('t-agree').checked;
+
+    if (!name) { showToast('성함을 입력해주세요'); return; }
+    if (!role) { showToast('역할을 선택해주세요'); return; }
+    if (!agreed) { showToast('서약에 동의해주세요'); return; }
+
+    candName = name;
+    candRole = role;
+    candContact = contact;
+    currentIdx = 0;
+    scenarioResults = [];
+
+    document.getElementById('hud-name-text').textContent = name;
+    document.getElementById('hud-role-text').textContent = role;
+
+    renderProgressDots();
+    showStage('stage-scenario');
+    renderScenario();
+  }
+
+  function renderProgressDots() {
+    const container = document.getElementById('progress-dots');
+    container.innerHTML = '';
+    for (let i = 0; i < SCENARIOS.length; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'progress-dot';
+      const result = scenarioResults.find(r => r.idx === i);
+      if (result) {
+        dot.classList.add(result.correct ? 'passed' : 'failed');
+        dot.textContent = result.correct ? '✓' : '✗';
+      } else if (i === currentIdx) {
+        dot.classList.add('current');
+        dot.textContent = i + 1;
+      } else {
+        dot.textContent = i + 1;
+      }
+      container.appendChild(dot);
+    }
+  }
+
+  function renderScenario() {
+    const s = SCENARIOS[currentIdx];
+    answered = false;
+    const area = document.getElementById('scenario-area');
+    area.innerHTML = `
+      <div class="scenario-card">
+        <div class="scenario-header">
+          <div class="scenario-cat">${escapeHtml(s.cat)}</div>
+          <div class="scenario-title">${escapeHtml(s.title)}</div>
+        </div>
+        <div class="scenario-body">
+          <div class="situation-box">
+            <div class="label">— SITUATION —</div>
+            <div class="desc">${escapeHtml(s.situation)}</div>
+          </div>
+          <div class="question">Q. ${escapeHtml(s.question)}</div>
+          <div class="options-list">
+            ${s.options.map((opt, i) => `
+              <button class="option-btn" onclick="selectOption(${i})" id="opt-${i}">
+                <span class="opt-num">${i + 1}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="feedback" id="feedback"></div>
+          <div class="action-row" id="action-row"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function selectOption(idx) {
+    if (answered) return;
+    answered = true;
+    const s = SCENARIOS[currentIdx];
+    const isCorrect = idx === s.answer;
+
+    document.querySelectorAll('.option-btn').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === s.answer) btn.classList.add('correct');
+      else if (i === idx) btn.classList.add('wrong');
+    });
+
+    scenarioResults.push({ idx: currentIdx, correct: isCorrect, selectedAnswer: idx });
+
+    const feedback = document.getElementById('feedback');
+    feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+    feedback.innerHTML = `
+      <h4>${isCorrect ? '✓ 정확한 판단입니다' : '✗ 다시 학습해야 할 시나리오입니다'}</h4>
+      <div class="explanation">${escapeHtml(s.explanation)}</div>
+      <div class="principles">
+        <div class="label">— 핵심 원칙 —</div>
+        <ul>${s.principles.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+      </div>
+    `;
+
+    const action = document.getElementById('action-row');
+    if (currentIdx === SCENARIOS.length - 1) {
+      action.innerHTML = `<button class="btn-action" onclick="finishCertification()">검증 결과 확인 →</button>`;
+    } else {
+      action.innerHTML = `<button class="btn-action" onclick="nextScenario()">다음 시나리오 →</button>`;
+    }
+
+    renderProgressDots();
+  }
+
+  function nextScenario() {
+    currentIdx++;
+    renderProgressDots();
+    renderScenario();
+  }
+
+  function finishCertification() {
+    const allCorrect = scenarioResults.every(r => r.correct);
+
+    // 결과 저장
+    const records = loadRecords();
+    records.push({
+      id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      name: candName,
+      role: candRole,
+      contact: candContact,
+      status: allCorrect ? 'pass' : 'fail',
+      attempts,
+      results: [...scenarioResults],
+      certifiedAt: Date.now()
+    });
+    saveRecords(records);
+
+    if (allCorrect) {
+      showPassScreen();
+    } else {
+      showFailScreen();
+    }
+  }
+
+  function showPassScreen() {
+    document.getElementById('cert-name').textContent = candName;
+    document.getElementById('cert-role').textContent = candRole;
+    const now = new Date();
+    document.getElementById('cert-date').textContent = now.toLocaleDateString('ko-KR');
+    document.getElementById('cert-id').textContent = 'TC-' + now.getFullYear() + '-' + String(Math.floor(Math.random() * 9000) + 1000);
+    showStage('stage-pass');
+  }
+
+  function showFailScreen() {
+    const failed = scenarioResults.filter(r => !r.correct);
+    const summary = document.getElementById('fail-summary');
+    summary.innerHTML = `
+      <h4>다시 학습해야 할 시나리오</h4>
+      <ul>${failed.map(r => `<li>${escapeHtml(SCENARIOS[r.idx].cat)}: ${escapeHtml(SCENARIOS[r.idx].title)}</li>`).join('')}</ul>
+    `;
+    showStage('stage-fail');
+  }
+
+  function restartScenarios() {
+    attempts++;
+    currentIdx = 0;
+    scenarioResults = [];
+    renderProgressDots();
+    showStage('stage-scenario');
+    renderScenario();
+  }
+
+  function resetCertification() {
+    candName = ''; candRole = ''; candContact = '';
+    currentIdx = 0; scenarioResults = []; attempts = 1;
+    document.getElementById('t-name').value = '';
+    document.getElementById('t-role').value = '';
+    document.getElementById('t-contact').value = '';
+    document.getElementById('t-agree').checked = false;
+    document.getElementById('btn-start').disabled = true;
+    showStage('stage-gate');
+  }
+
+  function downloadCert() {
+    const html = `
+      <!DOCTYPE html><html><head><meta charset="UTF-8"><title>교사 자격 인증서</title>
+      <style>
+        body { font-family: 'Malgun Gothic', sans-serif; padding: 40px; background: white; }
+        .cert { max-width: 600px; margin: 0 auto; border: 8px solid #c9a04e; padding: 40px; position: relative; }
+        .label { letter-spacing: 0.3em; color: #c9a04e; font-size: 13px; }
+        h1 { font-size: 32px; margin: 10px 0 30px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 20px 0; margin-bottom: 20px; }
+        .grid .lbl { color: #888; font-size: 12px; letter-spacing: 0.15em; }
+        .grid .val { font-weight: bold; font-size: 16px; margin-top: 4px; }
+        .note { font-size: 13px; color: #666; line-height: 1.6; }
+        .check { position: absolute; top: 20px; right: 20px; background: #c9a04e; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+      </style></head><body>
+      <div class="cert">
+        <div class="check">✓</div>
+        <div class="label">EMERGENCY RESPONSE CERTIFICATE</div>
+        <h1>교사 자격 인증서</h1>
+        <div class="grid">
+          <div><div class="lbl">NAME</div><div class="val">${escapeHtml(candName)}</div></div>
+          <div><div class="lbl">ROLE</div><div class="val">${escapeHtml(candRole)}</div></div>
+          <div><div class="lbl">ISSUED</div><div class="val">${new Date().toLocaleDateString('ko-KR')}</div></div>
+          <div><div class="lbl">CERT ID</div><div class="val">${document.getElementById('cert-id').textContent}</div></div>
+        </div>
+        <p class="note">본 인증서는 청소년부 수련회 현장에서의 응급 대응 자격을 확인합니다. 5가지 필수 시나리오(의료 응급·외부 위협·심리 위기·관계 충돌·실종)에 대한 적정 대응 능력이 검증되었음을 증명합니다.</p>
+      </div>
+      </body></html>
+    `;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `교사인증서_${candName}_${new Date().toISOString().slice(0,10)}.html`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showToast('인증서가 다운로드되었습니다');
+  }
+
+  // ====================================
+  // 관리자 화면
+  // ====================================
+  function switchToAdmin() {
+    showStage('stage-admin');
+    document.getElementById('role-admin').style.display = 'none';
+    document.getElementById('role-cand').style.display = 'block';
+    renderAdmin();
+  }
+  function switchToCandidate() {
+    document.getElementById('role-admin').style.display = 'block';
+    document.getElementById('role-cand').style.display = 'none';
+    resetCertification();
+  }
+
+  let currentFilter = 'all';
+  document.querySelectorAll('.filter-bar button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.filter-bar button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderAdmin();
+    };
+  });
+
+  function renderAdmin() {
+    const records = loadRecords();
+    // 최신 시도만 표시 (이름+역할 기준)
+    const latestMap = {};
+    records.forEach(r => {
+      const key = r.name + '|' + r.role;
+      if (!latestMap[key] || r.certifiedAt > latestMap[key].certifiedAt) {
+        latestMap[key] = r;
+      }
+    });
+    const latest = Object.values(latestMap);
+
+    document.getElementById('a-total').textContent = latest.length;
+    document.getElementById('a-pass').textContent = latest.filter(r => r.status === 'pass').length;
+    document.getElementById('a-fail').textContent = latest.filter(r => r.status === 'fail').length;
+
+    // 평균 시도 = 같은 이름+역할로 응시한 횟수의 평균
+    const attemptsCounts = {};
+    records.forEach(r => {
+      const key = r.name + '|' + r.role;
+      attemptsCounts[key] = (attemptsCounts[key] || 0) + 1;
+    });
+    const allAttempts = Object.values(attemptsCounts);
+    const avgAttempts = allAttempts.length ? (allAttempts.reduce((a, b) => a + b, 0) / allAttempts.length).toFixed(1) : 0;
+    document.getElementById('a-attempts').textContent = avgAttempts;
+
+    let filtered = latest;
+    if (currentFilter === 'pass') filtered = latest.filter(r => r.status === 'pass');
+    else if (currentFilter === 'fail') filtered = latest.filter(r => r.status === 'fail');
+
+    const container = document.getElementById('teachers-content');
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-msg">아직 응시 기록이 없습니다.</div>';
+      return;
+    }
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>이름 · 역할</th>
+            <th>연락처</th>
+            <th>상태</th>
+            <th>응시 횟수</th>
+            <th>최종 응시</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(r => {
+            const key = r.name + '|' + r.role;
+            const cnt = attemptsCounts[key] || 1;
+            return `
+              <tr>
+                <td>
+                  <div class="name">${escapeHtml(r.name)}</div>
+                  <div class="meta">${escapeHtml(r.role)}</div>
+                </td>
+                <td>${escapeHtml(r.contact || '—')}</td>
+                <td><span class="status-badge ${r.status}">${r.status === 'pass' ? '✓ 인증' : '✗ 미인증'}</span></td>
+                <td>${cnt}회</td>
+                <td>${new Date(r.certifiedAt).toLocaleString('ko-KR', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' })}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function exportCSV() {
+    const records = loadRecords();
+    if (records.length === 0) { showToast('내보낼 데이터가 없습니다'); return; }
+    const header = ['이름', '역할', '연락처', '상태', '시도횟수', '최종응시'];
+    const latestMap = {};
+    const attemptsCounts = {};
+    records.forEach(r => {
+      const key = r.name + '|' + r.role;
+      attemptsCounts[key] = (attemptsCounts[key] || 0) + 1;
+      if (!latestMap[key] || r.certifiedAt > latestMap[key].certifiedAt) {
+        latestMap[key] = r;
+      }
+    });
+    const rows = Object.values(latestMap).map(r => [
+      r.name, r.role, r.contact || '',
+      r.status === 'pass' ? '인증' : '미인증',
+      attemptsCounts[r.name + '|' + r.role] || 1,
+      new Date(r.certifiedAt).toLocaleString('ko-KR')
+    ]);
+    const csv = '\uFEFF' + [header, ...rows].map(row =>
+      row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+    ).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `teacher_cert_${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  function clearAll() {
+    if (!confirm('모든 응시 기록을 삭제합니다. 정말 진행하시겠습니까?')) return;
+    if (!confirm('정말 정말 삭제하시겠습니까? 마지막 확인입니다.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    renderAdmin();
+    showToast('모든 데이터가 삭제되었습니다');
+  }
+
+  // ====================================
+  // 유틸
+  // ====================================
+  function showStage(id) {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function loadRecords() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    catch { return []; }
+  }
+  function saveRecords(arr) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+</script>
+
+</body>
+</html>
